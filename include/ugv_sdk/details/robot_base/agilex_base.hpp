@@ -26,12 +26,16 @@ namespace westonrobot {
 struct CoreStateMsgGroup {
   SdkTimePoint time_stamp;          // last core message of any type
   SdkTimePoint motion_state_stamp;  // last motion state (odometry) message
+  SdkTimePoint system_state_stamp;  // last system state message
+  SdkTimePoint rc_state_stamp;      // last RC state message
+  SdkTimePoint odometry_stamp;      // last per-track odometer message
 
   SystemStateMessage system_state;
   MotionStateMessage motion_state;
   LightStateMessage light_state;
   MotionModeStateMessage motion_mode_state;
   RcStateMessage rc_state;
+  OdometryMessage odometry;  // per-track odometers (v2, CAN 0x311)
 };
 
 struct ActuatorStateMsgGroup {
@@ -278,7 +282,7 @@ class AgilexBase : public RobotCommonInterface {
   }
 
   void ParseCANFrame(can_frame *rx_frame) {
-    AgxMessage status_msg;
+    AgxMessage status_msg{};  // zeroed: the parsers don't set every field (e.g. an RC switch in no known position)
 
     if (parser_.DecodeMessage(rx_frame, &status_msg)) {
       UpdateRobotCoreState(status_msg);
@@ -294,6 +298,7 @@ class AgilexBase : public RobotCommonInterface {
       case AgxMsgSystemState: {
         //   std::cout << "system status feedback received" << std::endl;
         core_state_msgs_.time_stamp = SdkClock::now();
+        core_state_msgs_.system_state_stamp = core_state_msgs_.time_stamp;
         core_state_msgs_.system_state = status_msg.body.system_state_msg;
         break;
       }
@@ -320,7 +325,13 @@ class AgilexBase : public RobotCommonInterface {
       case AgxMsgRcState: {
         // std::cout << "rc feedback received" << std::endl;
         core_state_msgs_.time_stamp = SdkClock::now();
+        core_state_msgs_.rc_state_stamp = core_state_msgs_.time_stamp;
         core_state_msgs_.rc_state = status_msg.body.rc_state_msg;
+        break;
+      }
+      case AgxMsgOdometry: {
+        core_state_msgs_.odometry_stamp = SdkClock::now();
+        core_state_msgs_.odometry = status_msg.body.odometry_msg;
         break;
       }
       default:

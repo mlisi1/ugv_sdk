@@ -40,9 +40,14 @@ class BunkerBase : public AgilexBase<ParserType>, public BunkerInterface {
   BunkerCoreState GetRobotState() override {
     auto state = AgilexBase<ParserType>::GetRobotCoreStateMsgGroup();
 
-    BunkerCoreState bunker_state;
+    BunkerCoreState bunker_state{};
     bunker_state.time_stamp = state.time_stamp;
     bunker_state.motion_state_stamp = state.motion_state_stamp;
+    bunker_state.system_state_stamp = state.system_state_stamp;
+    bunker_state.rc_state_stamp = state.rc_state_stamp;
+    bunker_state.odometry_stamp = state.odometry_stamp;
+    bunker_state.light_state = state.light_state;
+    bunker_state.odometry = state.odometry;
     bunker_state.system_state = state.system_state;
     bunker_state.motion_state = state.motion_state;
     bunker_state.rc_state = state.rc_state;

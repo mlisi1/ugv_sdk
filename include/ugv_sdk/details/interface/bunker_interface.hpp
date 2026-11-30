@@ -19,10 +19,15 @@ namespace westonrobot {
 struct BunkerCoreState {
   SdkTimePoint time_stamp;          // last core message of any type
   SdkTimePoint motion_state_stamp;  // last motion state message
+  SdkTimePoint system_state_stamp;  // last system state message (error_code, control_mode)
+  SdkTimePoint rc_state_stamp;      // last RC state message
+  SdkTimePoint odometry_stamp;      // last per-track odometer message
 
   SystemStateMessage system_state;
   MotionStateMessage motion_state;
   RcStateMessage rc_state;
+  LightStateMessage light_state;
+  OdometryMessage odometry;  // per-track odometers (v2, CAN 0x311)
 };
 
 struct BunkerActuatorState {
