@@ -11,6 +11,11 @@
 #include "utilities/stopwatch.hpp"
 
 namespace westonrobot {
+ProtocolDetector::~ProtocolDetector() {
+  // stops and joins the io thread, so no callback runs after this
+  if (can_ != nullptr && can_->IsOpened()) can_->Close();
+}
+
 bool ProtocolDetector::Connect(std::string can_name) {
   can_ = std::make_shared<AsyncCAN>(can_name);
   can_->SetReceiveCallback(

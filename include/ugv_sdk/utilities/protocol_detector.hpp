@@ -18,6 +18,14 @@
 namespace westonrobot {
 class ProtocolDetector {
  public:
+  ProtocolDetector() = default;
+  // Closes the port: its receive callback points at this object, and AsyncCAN keeps itself alive (and
+  // its io thread reading) through the pending read, so without this a destroyed detector kept being
+  // written to on every 0x151/0x221/0x241 frame.
+  ~ProtocolDetector();
+  ProtocolDetector(const ProtocolDetector &) = delete;
+  ProtocolDetector &operator=(const ProtocolDetector &) = delete;
+
   bool Connect(std::string can_name);
 
   ProtocolVersion DetectProtocolVersion(uint32_t timeout_sec);
